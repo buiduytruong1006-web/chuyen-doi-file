@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chuyển đổi file</title>
+<meta name="description" content="Chuyển PDF, Word, Excel, ảnh qua lại ngay trên điện thoại">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--nen:#F4F6F9;--the:#FFFFFF;--vien:#DDE3EA;--chu:#1A2433;--mo:#5A6675;--chinh:#5E35B1;--chinh-dam:#4527A0;
+  --chinh-nhat:#EDE7F6;--do:#C62828;--xanh:#2E7D32;--nk:#FBFBFD;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nen:#14161B;--the:#1E2128;--vien:#30353F;--chu:#E8EAF0;
+  --mo:#9AA3B2;--chinh:#9575CD;--chinh-dam:#7E57C2;--chinh-nhat:#2A2340;--do:#EF5350;--xanh:#66BB6A;--nk:#181B21;color-scheme:dark}}
+:root[data-theme="dark"]{--nen:#14161B;--the:#1E2128;--vien:#30353F;--chu:#E8EAF0;--mo:#9AA3B2;--chinh:#9575CD;--chinh-dam:#7E57C2;
+  --chinh-nhat:#2A2340;--do:#EF5350;--xanh:#66BB6A;--nk:#181B21;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+header{background:var(--chinh);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header h1{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+header h1 img{width:30px;height:30px;border-radius:7px}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:12px 16px calc(28px + env(safe-area-inset-bottom))}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:14px;margin-bottom:12px}
+.the h2{margin:0 0 10px;font-size:16px}
+.phu{color:var(--mo);font-size:13px}
+.loi{color:var(--do)} .tot{color:var(--xanh)}
+#vung-chon{border:2px dashed var(--vien);border-radius:10px;padding:12px;display:flex;gap:8px;flex-wrap:wrap}
+#vung-chon.dang-keo{border-color:var(--chinh);background:var(--chinh-nhat)}
+.nut-file{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:10px;
+  background:var(--chinh-nhat);color:var(--chinh-dam);font-weight:600;cursor:pointer;text-align:center;padding:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nut-file{color:#D1C4E9}}
+.nut-file input{display:none}
+#ds-tep,#ds-ket-qua{list-style:none;margin:10px 0 0;padding:0}
+#ds-tep li,#ds-ket-qua li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--vien);min-width:0}
+#ds-tep li.mo{opacity:.5}
+.ten{flex:1;min-width:0;overflow-wrap:anywhere}
+.nhan{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;color:#fff;flex:none}
+.nhan-pdf{background:#C62828}.nhan-word{background:#1565C0}.nhan-excel{background:#2E7D32}.nhan-anh{background:#EF6C00}
+.xoa{border:0;background:none;color:var(--mo);font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
+.hang{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chon-dich{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chon-dich label{display:block}
+.chon-dich input{position:absolute;opacity:0}
+.chon-dich span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid var(--vien);border-radius:10px;
+  font-weight:700;cursor:pointer}
+.chon-dich input:checked+span{border-color:var(--chinh);background:var(--chinh);color:#fff}
+.chon-dich input:focus-visible+span{outline:2px solid var(--chinh);outline-offset:2px}
+.dong-chon{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.dong-chon input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--chinh)}
+button.phu-nut,.nut-nho button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:8px;
+  min-height:38px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.nut-nho{display:flex;gap:6px;flex:none}
+#nut-chay{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--chinh);color:#fff;font-size:17px;font-weight:700;
+  letter-spacing:.5px;cursor:pointer}
+#nut-chay:disabled{opacity:.7}
+#tien{height:4px;border-radius:2px;margin-top:10px;background:linear-gradient(90deg,var(--chinh) 0 30%,var(--chinh-nhat) 30%);
+  background-size:200% 100%;animation:chay 1.1s linear infinite}
+@keyframes chay{from{background-position:100% 0}to{background-position:-100% 0}}
+#nhat-ky{margin-top:10px;background:var(--nk);border:1px solid var(--vien);border-radius:8px;padding:8px;max-height:220px;
+  overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#nut-cai{border:0;background:#fff;color:var(--chinh-dam);border-radius:8px;padding:6px 12px;font-weight:700;margin-top:8px;cursor:pointer}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(480px,calc(100vw - 32px));width:100%;background:var(--the);color:var(--chu)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 6px}
+dialog input[type=password],dialog input[type=text],dialog select{width:100%;min-height:44px;border:1px solid var(--vien);border-radius:8px;
+  padding:0 10px;font:inherit;background:var(--nen);color:var(--chu);margin:6px 0}
+.nut-hop{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.nut-hop button{min-height:42px;padding:0 18px;border-radius:8px;border:1px solid var(--vien);background:var(--the);color:var(--chu);font:inherit}
+.nut-hop button[value=luu]{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="icons/icon-192.png" alt="">Chuyển đổi file</h1>
+  <p>PDF ⇄ Word, PDF → Excel, Word/Excel → PDF, ảnh → PDF/Word/Excel. Chuyển ngay trên máy, file không gửi đi đâu (trừ khi chọn Claude đọc ảnh).</p>
+  <button id="nut-cai" hidden>＋ Cài vào màn hình chính</button>
+</header>
+<main>
+  <section class="the">
+    <h2>1. File cần chuyển</h2>
+    <div id="vung-chon">
+      <label class="nut-file">📄 Chọn file
+        <input id="chon-tep" type="file" multiple
+          accept=".pdf,.docx,.doc,.rtf,.odt,.xlsx,.xls,.xlsm,.xlsb,.csv,.ods,image/*,.heic,.heif"></label>
+      <label class="nut-file">📷 Chụp ảnh
+        <input id="chup-anh" type="file" accept="image/*" capture="environment"></label>
+    </div>
+    <ul id="ds-tep"></ul>
+    <div class="hang"><span id="dem" class="phu"></span><button id="nut-xoa-het" class="phu-nut" hidden>Xóa hết</button></div>
+  </section>
+
+  <section class="the">
+    <h2>2. Chuyển sang</h2>
+    <div class="chon-dich">
+      <label><input type="radio" name="dich" value="pdf"><span>PDF</span></label>
+      <label><input type="radio" name="dich" value="word"><span>Word</span></label>
+      <label><input type="radio" name="dich" value="excel"><span>Excel</span></label>
+    </div>
+    <label class="dong-chon" id="dong-gop"><input type="checkbox" id="gop"><span>Gộp nhiều ảnh thành 1 file PDF</span></label>
+  </section>
+
+  <section class="the">
+    <h2>3. Máy đọc chữ <span class="phu">(cho ảnh và PDF scan)</span></h2>
+    <label class="dong-chon"><input type="radio" name="may" value="tesseract"><span>Tesseract - miễn phí, chạy trên máy</span></label>
+    <label class="dong-chon"><input type="radio" name="may" value="claude"><span>Claude đọc ảnh - chính xác, tính phí theo trang</span></label>
+    <div id="trang-thai-may" class="phu"></div>
+    <div class="hang"><button id="nut-claude" class="phu-nut">Cài đặt Claude</button></div>
+    <label class="dong-chon"><input type="checkbox" id="scan"><span>Đọc PDF như ảnh scan <span class="phu">(khi PDF có chữ nhưng ra Word/Excel lộn xộn)</span></span></label>
+  </section>
+
+  <button id="nut-chay">CHUYỂN ĐỔI</button>
+  <div id="tien" hidden></div>
+  <div id="nhat-ky" aria-live="polite"></div>
+
+  <section class="the" id="the-ket-qua" hidden style="margin-top:12px">
+    <h2>Kết quả</h2>
+    <ul id="ds-ket-qua"></ul>
+    <div class="hang"><span></span><span class="nut-nho"><button id="nut-tai-het" hidden>Tải tất cả</button><button id="nut-chia-het" hidden>Chia sẻ tất cả</button></span></div>
+  </section>
+  <p class="phu">Word/Excel → PDF trên điện thoại vẽ lại theo nội dung nên có thể lệch phông, lề so với bản gốc; cần giống hệt thì dùng bản Windows. File Word .doc cũ chỉ chuyển được trên bản Windows.</p>
+</main>
+
+<dialog id="hop-claude">
+  <form method="dialog">
+    <h3>Cài đặt Claude đọc ảnh</h3>
+    <p class="phu">Tạo khóa tại console.anthropic.com → API Keys (bắt đầu bằng sk-ant-). Khóa chỉ lưu trên điện thoại này.</p>
+    <input id="o-khoa" type="password" autocomplete="off" placeholder="sk-ant-...">
+    <label class="dong-chon"><input type="checkbox" id="hien-khoa"><span>Hiện khóa</span></label>
+    <label class="phu" for="chon-model">Model</label>
+    <select id="chon-model"></select>
+    <p class="phu">Giá ước tính cho 1 trang A4. Ảnh được gửi lên máy chủ Anthropic để đọc rồi trả kết quả về.</p>
+    <div class="nut-hop"><button value="huy" formnovalidate>Hủy</button><button value="luu" id="luu-claude">Lưu</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
